@@ -951,4 +951,10 @@ export const EN: Record<string, string> = {
   "Pembayaran disetujui. User sudah diberi notifikasi.": "Payment approved. The user has been notified.",
   "Pembayaran ditolak. User sudah diberi notifikasi.": "Payment rejected. The user has been notified.",
   "Memproses…": "Processing…",
+  "Bukti deposit": "Deposit proof",
+  "Pilih foto bukti deposit": "Choose deposit proof photo",
+  "Screenshot dashboard akun broker yang menunjukkan deposit kamu (ID akun & saldo/riwayat deposit terlihat).": "A screenshot of your broker account dashboard showing your deposit (account ID & balance/deposit history visible).",
+  "Lampirkan foto bukti deposit dari dashboard akun broker kamu.": "Attach a photo proof of your deposit from your broker account dashboard.",
+  "Bukti deposit (ketuk untuk memperbesar)": "Deposit proof (tap to enlarge)",
+  "Tanpa bukti deposit (pengajuan lama).": "No deposit proof (older request).",
 };

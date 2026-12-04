@@ -214,6 +214,7 @@ export interface VipRequest {
   first_deposit: number;
   status: "PENDING" | "APPROVED" | "REJECTED";
   rejection_reason?: string | null;
+  deposit_proof_url?: string | null;
   created_at: string;
   profiles: { full_name: string | null; email: string | null } | null;
 }
@@ -238,7 +239,7 @@ export interface UsdtPayment {
 }
 export const reviewUsdtPayment = (id: string, action: "approve" | "reject", reason = "") =>
   apiRequest<{ ok: true }>("POST", `/api/mobile/admin/usdt-payments/${id}`, { action, reason });
-/** Bukti transfer privat ("r2private:<kunci>") dibuka lewat endpoint admin dengan token login. */
+/** Bukti transfer USDT / bukti deposit IB privat ("r2private:<kunci>") dibuka lewat endpoint admin dengan token login. */
 export const slipPath = (url: string) =>
   url.startsWith("r2private:") ? `/api/admin/slip?key=${encodeURIComponent(url.slice("r2private:".length))}` : null;
 

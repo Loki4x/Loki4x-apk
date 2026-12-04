@@ -77,5 +77,14 @@ export function submitUsdt(input: { plan: Plan; network: UsdtNetwork; slipUri: s
   return apiUpload<{ ok: true }>("/api/mobile/upgrade/usdt", form);
 }
 
-export const submitVipRequest = (input: { broker: string; broker_email: string; trading_account_id: string; first_deposit: string }) =>
-  apiRequest<{ ok: true }>("POST", "/api/mobile/upgrade/vip-request", { ...input, agree_terms: "on" });
+/** Pengajuan VIP via IB, wajib dengan foto bukti deposit dari dashboard akun broker. */
+export function submitVipRequest(
+  input: { broker: string; broker_email: string; trading_account_id: string; first_deposit: string },
+  proofUri: string
+) {
+  const form = new FormData();
+  for (const [k, v] of Object.entries(input)) form.append(k, v);
+  form.append("agree_terms", "on");
+  form.append("deposit_proof", filePart(proofUri, "bukti-deposit.jpg"));
+  return apiUpload<{ ok: true }>("/api/mobile/upgrade/vip-request", form);
+}

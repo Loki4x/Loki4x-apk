@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { View } from "react-native";
 import { Redirect } from "expo-router";
 import { Badge, Card, Screen, SkeletonPage, T } from "@/components/ui";
 import { BackHeader, OptionChips } from "@/components/form";
@@ -7,7 +8,8 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { formatDateTimeWib } from "@/lib/format";
 import { friendlyApiError } from "@/lib/journal";
-import { reviewVipRequest, type VipRequest } from "@/lib/admin";
+import { reviewVipRequest, slipPath, type VipRequest } from "@/lib/admin";
+import { AuthImage } from "@/components/AuthImage";
 import { useAdminData } from "@/lib/use-admin-data";
 
 const brokerName = (b: string | null | undefined) => (b ? b.charAt(0).toUpperCase() + b.slice(1) : "Exness");
@@ -65,6 +67,14 @@ export default function AdminVipRequestsScreen() {
           <T variant="caption" color="textSecondary">Email broker: {r.broker_email}</T>
           <T variant="caption" color="textSecondary">Akun trading: {r.trading_account_id}</T>
           <T variant="caption" color="textSecondary">Deposit pertama: ${r.first_deposit}</T>
+          {r.deposit_proof_url && slipPath(r.deposit_proof_url) ? (
+            <View style={{ gap: 4 }}>
+              <T variant="caption" color="textMuted">Bukti deposit (ketuk untuk memperbesar)</T>
+              <AuthImage path={slipPath(r.deposit_proof_url)!} style={{ width: "100%", height: 240, borderRadius: 10 }} />
+            </View>
+          ) : (
+            <T variant="caption" color="textMuted">Tanpa bukti deposit (pengajuan lama).</T>
+          )}
           <T variant="caption" color="textMuted">{formatDateTimeWib(r.created_at)} WIB</T>
           <Badge label={r.status} tone={STATUS_TONE[r.status]} />
           {r.status === "REJECTED" && r.rejection_reason ? <T variant="caption" color="textMuted">Alasan: {r.rejection_reason}</T> : null}

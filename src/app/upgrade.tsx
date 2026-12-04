@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { useI18n } from "@/lib/i18n";
-import { Linking, Pressable, StyleSheet, View } from "react-native";
+import { Image, Linking, Pressable, StyleSheet, View } from "react-native";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Ionicons } from "@expo/vector-icons";
@@ -11,6 +11,7 @@ import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { formatDate } from "@/lib/format";
 import { friendlyApiError } from "@/lib/journal";
+import { pickPhoto } from "@/lib/media";
 import {
   ADMIN_CONTACT_LINK,
   fetchUpgradeInfo,
@@ -42,6 +43,7 @@ export default function UpgradeScreen() {
   const [accountId, setAccountId] = useState("");
   const [deposit, setDeposit] = useState("");
   const [agreeIb, setAgreeIb] = useState(false);
+  const [proofUri, setProofUri] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [ibError, setIbError] = useState<string | null>(null);
 
@@ -64,10 +66,15 @@ export default function UpgradeScreen() {
   if (!session) return <Redirect href="/login" />;
 
   async function sendIb() {
+    if (!proofUri) {
+      setIbError(t("Lampirkan foto bukti deposit dari dashboard akun broker kamu."));
+      return;
+    }
     setIbError(null);
     setSending(true);
     try {
-      await submitVipRequest({ broker, broker_email: email.trim(), trading_account_id: accountId.trim(), first_deposit: deposit.trim().replace(",", ".") });
+      await submitVipRequest({ broker, broker_email: email.trim(), trading_account_id: accountId.trim(), first_deposit: deposit.trim().replace(",", ".") }, proofUri);
+      setProofUri(null);
       await load();
     } catch (err) {
       setIbError(friendlyApiError(err));
@@ -209,9 +216,34 @@ export default function UpgradeScreen() {
                   <Field label="Email yang terdaftar di broker" value={email} onChangeText={setEmail} keyboardType="email-address" placeholder="you@example.com" />
                   <Field label="ID Account Trading" value={accountId} onChangeText={setAccountId} placeholder="12345678" />
                   <Field label="Deposit pertama (USD)" value={deposit} onChangeText={setDeposit} keyboardType="decimal-pad" placeholder="15" hint="*Minimal deposit $15" />
+                  <View style={{ gap: 6 }}>
+                    <T variant="bodySm" color="textSecondary">Bukti deposit</T>
+                    <Pressable
+                      onPress={async () => {
+                        const uri = await pickPhoto();
+                        if (uri) setProofUri(uri);
+                      }}
+                      style={[styles.proof, { borderColor: proofUri ? colors.primary : colors.border, backgroundColor: colors.surface2 }]}
+                    >
+                      {proofUri ? (
+                        <Image source={{ uri: proofUri }} style={styles.proofImage} resizeMode="cover" />
+                      ) : (
+                        <View style={{ alignItems: "center", gap: 6, paddingVertical: 18 }}>
+                          <Ionicons name="image-outline" size={26} color={colors.textMuted} />
+                          <T variant="bodySm" color="primary" style={{ fontWeight: "700" }}>Pilih foto bukti deposit</T>
+                        </View>
+                      )}
+                    </Pressable>
+                    {proofUri && (
+                      <T variant="caption" color="primary" style={{ fontWeight: "700" }} onPress={async () => { const uri = await pickPhoto(); if (uri) setProofUri(uri); }}>
+                        Ganti foto
+                      </T>
+                    )}
+                    <T variant="caption" color="textMuted">Screenshot dashboard akun broker yang menunjukkan deposit kamu (ID akun & saldo/riwayat deposit terlihat).</T>
+                  </View>
                   <TermsCheckbox anchor="vip-ib" checked={agreeIb} onChange={setAgreeIb} />
                   {ibError && <T variant="bodySm" color="error">{ibError}</T>}
-                  <Button title="Ajukan verifikasi" onPress={sendIb} loading={sending} disabled={!agreeIb || !email || !accountId || !deposit} />
+                  <Button title="Ajukan verifikasi" onPress={sendIb} loading={sending} disabled={!agreeIb || !email || !accountId || !deposit || !proofUri} />
                 </Card>
               )}
             </>
@@ -223,6 +255,8 @@ export default function UpgradeScreen() {
 }
 
 const styles = StyleSheet.create({
+  proof: { borderWidth: 1, borderStyle: "dashed", borderRadius: 12, overflow: "hidden" },
+  proofImage: { width: "100%", height: 200 },
   between: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   feature: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   link: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "center", paddingVertical: 4 },
